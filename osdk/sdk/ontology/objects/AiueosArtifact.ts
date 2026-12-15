@@ -1,0 +1,254 @@
+import type { PropertyDef as $PropertyDef } from '@osdk/client';
+import { $osdkMetadata } from '../../OntologyMetadata.js';
+import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ValidationRun } from './ValidationRun.js';
+import type { MigrationRecord } from './MigrationRecord.js';
+import type {
+  PropertyKeys as $PropertyKeys,
+  ObjectTypeDefinition as $ObjectTypeDefinition,
+  ObjectMetadata as $ObjectMetadata,
+} from '@osdk/client';
+import type {
+  ObjectSet as $ObjectSet,
+  Osdk as $Osdk,
+  OsdkObject as $OsdkObject,
+  PropertyValueWireToClient as $PropType,
+  SingleLinkAccessor as $SingleLinkAccessor,
+} from '@osdk/client';
+
+export namespace AiueosArtifact {
+  export type PropertyKeys =
+    | 'artifactId'
+    | 'artifactType'
+    | 'buildTimestamp'
+    | 'createdAt'
+    | 'egressPermitted'
+    | 'executionMode'
+    | 'filePath'
+    | 'governanceStatus'
+    | 'isPublic'
+    | 'runId'
+    | 'updatedAt'
+    | 'validationDigest';
+
+  export interface Links {
+    readonly producingRun: $SingleLinkAccessor<ValidationRun>;
+    readonly relatedMigrations: MigrationRecord.ObjectSet;
+  }
+
+  export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArtifactId'
+     */
+    readonly artifactId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArtifactType'
+     */
+    readonly artifactType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BuildTimestamp'
+     */
+    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EgressPermitted'
+     */
+    readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExecutionMode'
+     */
+    readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FilePath'
+     */
+    readonly filePath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsPublic'
+     */
+    readonly isPublic: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunId'
+     */
+    readonly runId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
+     */
+    readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
+  }
+  export type StrictProps = Props;
+
+  export interface ObjectSet extends $ObjectSet<AiueosArtifact, AiueosArtifact.ObjectSet> {}
+
+  export type OsdkInstance<
+    OPTIONS extends never | '$rid' = never,
+    K extends keyof AiueosArtifact.Props = keyof AiueosArtifact.Props,
+  > = $Osdk.Instance<AiueosArtifact, OPTIONS, K>;
+
+  /** @deprecated use OsdkInstance */
+  export type OsdkObject<
+    OPTIONS extends never | '$rid' = never,
+    K extends keyof AiueosArtifact.Props = keyof AiueosArtifact.Props,
+  > = OsdkInstance<OPTIONS, K>;
+}
+
+export interface AiueosArtifact extends $ObjectTypeDefinition {
+  osdkMetadata: typeof $osdkMetadata;
+  type: 'object';
+  apiName: 'AiueosArtifact';
+  primaryKeyApiName: 'artifactId';
+  primaryKeyType: 'string';
+  __DefinitionMetadata?: {
+    objectSet: AiueosArtifact.ObjectSet;
+    props: AiueosArtifact.Props;
+    linksType: AiueosArtifact.Links;
+    strictProps: AiueosArtifact.StrictProps;
+    requiredProps: 'artifactId';
+    apiName: 'AiueosArtifact';
+    description: 'A compiled or published AIUEOS artifact such as a WASM module or EDN provenance record.';
+    displayName: 'AIUEOS Artifact';
+    icon: {
+      type: 'blueprint';
+      color: '#2D72D2';
+      name: 'cube';
+    };
+    implements: [];
+    interfaceMap: {
+      DomainGovernedArtifact: {};
+    };
+    inverseInterfaceMap: {
+      DomainGovernedArtifact: {};
+    };
+    links: {
+      producingRun: $ObjectMetadata.Link<ValidationRun, false>;
+      relatedMigrations: $ObjectMetadata.Link<MigrationRecord, true>;
+    };
+    pluralDisplayName: '';
+    primaryKeyApiName: 'artifactId';
+    primaryKeyType: 'string';
+    properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArtifactId'
+       */
+      artifactId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArtifactType'
+       */
+      artifactType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BuildTimestamp'
+       */
+      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EgressPermitted'
+       */
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExecutionMode'
+       */
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FilePath'
+       */
+      filePath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsPublic'
+       */
+      isPublic: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunId'
+       */
+      runId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpdatedAt'
+       */
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+    };
+    rid: 'ri.AiueosArtifact';
+    status: 'ACTIVE';
+    titleProperty: 'artifactId';
+    type: 'object';
+    visibility: undefined;
+  };
+}
+
+export const AiueosArtifact = {
+  type: 'object',
+  apiName: 'AiueosArtifact',
+  osdkMetadata: $osdkMetadata,
+  primaryKeyApiName: 'artifactId',
+  primaryKeyType: 'string',
+  internalDoNotUseMetadata: {
+    rid: 'ri.AiueosArtifact',
+  },
+} satisfies AiueosArtifact & { internalDoNotUseMetadata: { rid: string } } as AiueosArtifact;

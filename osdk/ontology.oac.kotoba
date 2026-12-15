@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/app-arxiv
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.arxivpaperpipeline.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/app-arxiv")
+  (:iri-base "https://itonami.cloud/ns/arxiv-paper-pipeline#")
+
+  (class :arxiv-paper-pipeline/ResearchPaper
+    (:extends [:kotoba/Resource])
+    (:implements [:arxiv-paper-pipeline/DomainGovernedArtifact])
+    (:primary-key :arxiv-paper-pipeline/paperId)
+    (:required [:arxiv-paper-pipeline/paperId :arxiv-paper-pipeline/title :arxiv-paper-pipeline/abstract :arxiv-paper-pipeline/submissionDate :arxiv-paper-pipeline/isPublished :arxiv-paper-pipeline/texSourcePath])
+    (:invariant "A paper cannot be marked published unless it has at least one successful validation run and a successful submission job.")
+    (:meaning "Governs the lifecycle of a research paper from draft through validation to arXiv publication."))
+
+  (class :arxiv-paper-pipeline/ValidationRun
+    (:extends [:kotoba/Resource])
+    (:implements [:arxiv-paper-pipeline/DomainGovernedArtifact])
+    (:primary-key :arxiv-paper-pipeline/runId)
+    (:required [:arxiv-paper-pipeline/runId :arxiv-paper-pipeline/status :arxiv-paper-pipeline/startedAt :arxiv-paper-pipeline/completedAt :arxiv-paper-pipeline/errorCount :arxiv-paper-pipeline/parityScore :arxiv-paper-pipeline/paperId :arxiv-paper-pipeline/jobId])
+    (:invariant "Every AIUEOS artifact must be linked to exactly one validation run that produced it.")
+    (:meaning "Ensures traceability of AIUEOS artifacts back to their source validation runs and migrations."))
+
+  (class :arxiv-paper-pipeline/AiueosArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:arxiv-paper-pipeline/DomainGovernedArtifact])
+    (:primary-key :arxiv-paper-pipeline/artifactId)
+    (:required [:arxiv-paper-pipeline/artifactId :arxiv-paper-pipeline/artifactType :arxiv-paper-pipeline/filePath :arxiv-paper-pipeline/buildTimestamp :arxiv-paper-pipeline/isPublic :arxiv-paper-pipeline/runId])
+    (:invariant "No two successful submission jobs may target the same paper with the same arXiv category.")
+    (:meaning "Prevents duplicate arXiv submissions for the same paper within a single wave."))
+
+  (class :arxiv-paper-pipeline/SubmissionJob
+    (:extends [:kotoba/Resource])
+    (:implements [:arxiv-paper-pipeline/DomainGovernedArtifact])
+    (:primary-key :arxiv-paper-pipeline/jobId)
+    (:required [:arxiv-paper-pipeline/jobId :arxiv-paper-pipeline/targetCategory :arxiv-paper-pipeline/submittedAt :arxiv-paper-pipeline/isSuccessful :arxiv-paper-pipeline/retryCount :arxiv-paper-pipeline/paperId])
+    (:invariant "A migration record with isReversible=false must include a documented justification in its migrationName field.")
+    (:meaning "Enforces that all applied migrations are either reversible or explicitly marked irreversible with justification."))
+
+  (class :arxiv-paper-pipeline/MigrationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:arxiv-paper-pipeline/DomainGovernedArtifact])
+    (:primary-key :arxiv-paper-pipeline/migrationId)
+    (:required [:arxiv-paper-pipeline/migrationId :arxiv-paper-pipeline/migrationName :arxiv-paper-pipeline/appliedAt :arxiv-paper-pipeline/isReversible :arxiv-paper-pipeline/affectedEntityCount :arxiv-paper-pipeline/artifactId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record tracking schema or data migration steps within the repository."))
+
+  (relation :arxiv-paper-pipeline/paperHasValidationRun
+    (:from :arxiv-paper-pipeline/ResearchPaper)
+    (:to :arxiv-paper-pipeline/ValidationRun)
+    (:foreign-key :arxiv-paper-pipeline/paperId))
+
+  (relation :arxiv-paper-pipeline/validationRunProducedArtifact
+    (:from :arxiv-paper-pipeline/ValidationRun)
+    (:to :arxiv-paper-pipeline/AiueosArtifact)
+    (:foreign-key :arxiv-paper-pipeline/runId))
+
+  (relation :arxiv-paper-pipeline/paperHasSubmissionJob
+    (:from :arxiv-paper-pipeline/ResearchPaper)
+    (:to :arxiv-paper-pipeline/SubmissionJob)
+    (:foreign-key :arxiv-paper-pipeline/paperId))
+
+  (relation :arxiv-paper-pipeline/artifactBelongsToMigration
+    (:from :arxiv-paper-pipeline/AiueosArtifact)
+    (:to :arxiv-paper-pipeline/MigrationRecord)
+    (:foreign-key :arxiv-paper-pipeline/artifactId))
+
+  (relation :arxiv-paper-pipeline/submissionJobTriggeredValidation
+    (:from :arxiv-paper-pipeline/SubmissionJob)
+    (:to :arxiv-paper-pipeline/ValidationRun)
+    (:foreign-key :arxiv-paper-pipeline/jobId))
+
+  (action :arxiv-paper-pipeline/submit-paper-to-arxiv
+    (:target :arxiv-paper-pipeline/SubmissionJob)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new submission job for a validated research paper targeting arXiv."))
+
+  (action :arxiv-paper-pipeline/run-validation-pipeline
+    (:target :arxiv-paper-pipeline/ValidationRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new validation run against a research paper using the arxiv-validate pipeline."))
+
+  (action :arxiv-paper-pipeline/publish-aiueos-artifact
+    (:target :arxiv-paper-pipeline/AiueosArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an AIUEOS artifact as published and records its publication timestamp."))
+
+  (action :arxiv-paper-pipeline/apply-migration
+    (:target :arxiv-paper-pipeline/MigrationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the application of a schema or data migration to the repository."))
+
+  (action :arxiv-paper-pipeline/mark-paper-published
+    (:target :arxiv-paper-pipeline/ResearchPaper)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates a research paper's publication status to true after successful arXiv submission."))
+
+)
