@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-app-arxiv-v1",
+  "ontologyApiName": "networkAwaiAppArxiv",
+  "ontologySha256": "03f00ff7c33d25ba257fd67381f6d97d3cb2a7d68bd7d1a9aa2c8eafb5a1523f",
+  "ontologyMetadataSha256": "376960ba4d6e48504aa9485889ab7b3fd55a6507c3d519f1f2b6a42233c24a3f",
+  "sdkTreeSha256": "bc6a5037c6cee223115cdac5ed49c6de892f0dcbd28e31800ea0b0783acad8fc",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "6c9314822e5329b4f18cc6193592a6ad9d52dbad824c2e6af72348f03d76f659"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "b15c4f00a2909a6ce19e12f1ac14f37b27344a7796d4c07b13c580961336b422"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "67b9151279bf3ad746cecc29b945a44ad6588f288d5a07ac491792ef34c3fbb2"
+    },
+    {
+      "path": "sdk/ontology/actions/applyMigration.ts",
+      "sha256": "bec44b773e65e03d3c8ca9aa6509b287ab17320095203465d189b82fcd4ad6dc"
+    },
+    {
+      "path": "sdk/ontology/actions/markPaperPublished.ts",
+      "sha256": "e90ebe4a1c52e834ccaeee04e35ba6e2f8da59b8a99e1215dda888b19e96a739"
+    },
+    {
+      "path": "sdk/ontology/actions/publishAiueosArtifact.ts",
+      "sha256": "5d5f1923891e8b49382645fead5fdb0a10853dcdf8c53c0d5374070d04041f65"
+    },
+    {
+      "path": "sdk/ontology/actions/runValidationPipeline.ts",
+      "sha256": "7cb26feec246d59b02b1e5987fd8d732d29b5f16a4f00885ea27d19b37a312c4"
+    },
+    {
+      "path": "sdk/ontology/actions/submitPaperToArxiv.ts",
+      "sha256": "c1f1fbb66d9b02ccf3c8d9dc829ca5a0a5cc3c2e753f4f1530cbf7d7bec1fde5"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "026bdd32aa1098792333ce9914de45ed214a51dfc6aac062a2af1ee997c1ccd6"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "1f5f419183209adf3ebfa629e4825aff7c71d6407d3034030772d4b9b8282c32"
+    },
+    {
+      "path": "sdk/ontology/objects/AiueosArtifact.ts",
+      "sha256": "bcaf2c54587144cbe133e49d6389a0bda6aa3b33f29b118fcc9d7687758f408e"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationRecord.ts",
+      "sha256": "13e65fb9cd07594860b734266aaa019fc4cc677e88aee1fc282173aac87c8306"
+    },
+    {
+      "path": "sdk/ontology/objects/ResearchPaper.ts",
+      "sha256": "5d0631c8871a9b9967593b4ec6aec5b1d1fd254b462d02e8c278a406050f3048"
+    },
+    {
+      "path": "sdk/ontology/objects/SubmissionJob.ts",
+      "sha256": "3014bbd6d11fdbcd6ce8a524023a8439e8011c013ca18ad3e7c0d9ca1ab2b1db"
+    },
+    {
+      "path": "sdk/ontology/objects/ValidationRun.ts",
+      "sha256": "3fdb56f28099c630be9f62592e398c55a45964989d399dddf37448496bb4f726"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
