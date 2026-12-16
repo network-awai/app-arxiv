@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/arxiv-paper-pipeline-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/arxiv-research-pipeline-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.network-awai-app-arxiv-v1';
 /**

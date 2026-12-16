@@ -17,6 +17,18 @@ export namespace markPaperPublished {
       nullable: false;
       type: 'string';
     };
+    authors: {
+      displayName: 'Authors';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -28,6 +40,12 @@ export namespace markPaperPublished {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,23 +59,29 @@ export namespace markPaperPublished {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    paperId: {
-      displayName: 'PaperId';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    submissionDate: {
-      displayName: 'SubmissionDate';
+    primaryCategory: {
+      displayName: 'PrimaryCategory';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    submissionStatus: {
+      displayName: 'SubmissionStatus';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     texSourcePath: {
       displayName: 'TexSourcePath';
@@ -86,24 +110,32 @@ export namespace markPaperPublished {
   };
 
   /**
-   * Updates a research paper's publication status to true after successful arXiv submission.
+   * Updates a ResearchPaper's submissionStatus to PUBLISHED once arXiv confirms acceptance.
    */
   export interface Params {
     readonly abstract: ActionParam.PrimitiveType<'string'>;
+
+    readonly authors: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly paperId: ActionParam.PrimitiveType<'string'>;
+    readonly primaryCategory?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly submissionDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly submissionStatus?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly texSourcePath?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -117,7 +149,7 @@ export namespace markPaperPublished {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Updates a research paper's publication status to true after successful arXiv submission.
+     * Updates a ResearchPaper's submissionStatus to PUBLISHED once arXiv confirms acceptance.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: markPaperPublished.Params,
@@ -132,20 +164,24 @@ export namespace markPaperPublished {
 }
 
 /**
- * Updates a research paper's publication status to true after successful arXiv submission.
+ * Updates a ResearchPaper's submissionStatus to PUBLISHED once arXiv confirms acceptance.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} abstract
+ * @param {ActionParam.PrimitiveType<"string">} authors
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} paperId
- * @param {ActionParam.PrimitiveType<"timestamp">} submissionDate
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [primaryCategory]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [submissionStatus]
  * @param {ActionParam.PrimitiveType<"string">} [texSourcePath]
  * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -154,7 +190,7 @@ export namespace markPaperPublished {
 export interface markPaperPublished extends ActionDefinition<markPaperPublished.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'markPaperPublished';
-    description: "Updates a research paper's publication status to true after successful arXiv submission.";
+    description: "Updates a ResearchPaper's submissionStatus to PUBLISHED once arXiv confirms acceptance.";
     displayName: 'Mark Paper Published';
     modifiedEntities: {
       ResearchPaper: {

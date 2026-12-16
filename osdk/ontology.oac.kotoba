@@ -2,107 +2,126 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology network.awai.arxivpaperpipeline.ontology
+(ontology network.awai.arxivresearchpipeline.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-arxiv")
-  (:iri-base "https://itonami.cloud/ns/arxiv-paper-pipeline#")
+  (:iri-base "https://itonami.cloud/ns/arxiv-research-pipeline#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :arxiv-paper-pipeline/ResearchPaper
+  (class :arxiv-research-pipeline/ResearchPaper
     (:extends [:kotoba/Resource])
-    (:implements [:arxiv-paper-pipeline/DomainGovernedArtifact])
-    (:primary-key :arxiv-paper-pipeline/paperId)
-    (:required [:arxiv-paper-pipeline/paperId :arxiv-paper-pipeline/title :arxiv-paper-pipeline/abstract :arxiv-paper-pipeline/submissionDate :arxiv-paper-pipeline/isPublished :arxiv-paper-pipeline/texSourcePath])
-    (:invariant "A paper cannot be marked published unless it has at least one successful validation run and a successful submission job.")
-    (:meaning "Governs the lifecycle of a research paper from draft through validation to arXiv publication."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :arxiv-research-pipeline/entityId)
+    (:required [:arxiv-research-pipeline/entityId :arxiv-research-pipeline/title :arxiv-research-pipeline/authors :arxiv-research-pipeline/abstract :arxiv-research-pipeline/texSourcePath :arxiv-research-pipeline/primaryCategory :arxiv-research-pipeline/submissionStatus])
+    (:invariant "A ResearchPaper cannot transition to SUBMITTED status unless at least one ValidationRun with passed=true exists and its validationDigest mat")
+    (:meaning "Invariant enforcer"))
 
-  (class :arxiv-paper-pipeline/ValidationRun
+  (class :arxiv-research-pipeline/ValidationRun
     (:extends [:kotoba/Resource])
-    (:implements [:arxiv-paper-pipeline/DomainGovernedArtifact])
-    (:primary-key :arxiv-paper-pipeline/runId)
-    (:required [:arxiv-paper-pipeline/runId :arxiv-paper-pipeline/status :arxiv-paper-pipeline/startedAt :arxiv-paper-pipeline/completedAt :arxiv-paper-pipeline/errorCount :arxiv-paper-pipeline/parityScore :arxiv-paper-pipeline/paperId :arxiv-paper-pipeline/jobId])
-    (:invariant "Every AIUEOS artifact must be linked to exactly one validation run that produced it.")
-    (:meaning "Ensures traceability of AIUEOS artifacts back to their source validation runs and migrations."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :arxiv-research-pipeline/entityId)
+    (:required [:arxiv-research-pipeline/entityId :arxiv-research-pipeline/passed :arxiv-research-pipeline/errorCount :arxiv-research-pipeline/warningCount :arxiv-research-pipeline/startedAt :arxiv-research-pipeline/completedAt])
+    (:invariant "An AiueosArtifact's sha256Digest must be non-null and match the content hash computed at publication time; any mismatch invalidates the arti")
+    (:meaning "Data integrity guard"))
 
-  (class :arxiv-paper-pipeline/AiueosArtifact
+  (class :arxiv-research-pipeline/SubmissionJob
     (:extends [:kotoba/Resource])
-    (:implements [:arxiv-paper-pipeline/DomainGovernedArtifact])
-    (:primary-key :arxiv-paper-pipeline/artifactId)
-    (:required [:arxiv-paper-pipeline/artifactId :arxiv-paper-pipeline/artifactType :arxiv-paper-pipeline/filePath :arxiv-paper-pipeline/buildTimestamp :arxiv-paper-pipeline/isPublic :arxiv-paper-pipeline/runId])
-    (:invariant "No two successful submission jobs may target the same paper with the same arXiv category.")
-    (:meaning "Prevents duplicate arXiv submissions for the same paper within a single wave."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :arxiv-research-pipeline/entityId)
+    (:required [:arxiv-research-pipeline/entityId :arxiv-research-pipeline/arxivId :arxiv-research-pipeline/status :arxiv-research-pipeline/retryCount :arxiv-research-pipeline/submittedAt :arxiv-research-pipeline/resolvedAt])
+    (:invariant "A ValidationRun with egressPermitted=false must not produce any SubmissionJob; network egress is blocked until the Green-Cross ADR-260813010")
+    (:meaning "Security boundary"))
 
-  (class :arxiv-paper-pipeline/SubmissionJob
+  (class :arxiv-research-pipeline/AiueosArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:arxiv-paper-pipeline/DomainGovernedArtifact])
-    (:primary-key :arxiv-paper-pipeline/jobId)
-    (:required [:arxiv-paper-pipeline/jobId :arxiv-paper-pipeline/targetCategory :arxiv-paper-pipeline/submittedAt :arxiv-paper-pipeline/isSuccessful :arxiv-paper-pipeline/retryCount :arxiv-paper-pipeline/paperId])
-    (:invariant "A migration record with isReversible=false must include a documented justification in its migrationName field.")
-    (:meaning "Enforces that all applied migrations are either reversible or explicitly marked irreversible with justification."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :arxiv-research-pipeline/entityId)
+    (:required [:arxiv-research-pipeline/entityId :arxiv-research-pipeline/artifactType :arxiv-research-pipeline/filePath :arxiv-research-pipeline/sha256Digest :arxiv-research-pipeline/published :arxiv-research-pipeline/publishedAt])
+    (:invariant "MigrationRecords must be applied in ascending migrationVersion order; a MigrationRecord cannot be applied if any prior version has applied=f")
+    (:meaning "Sequencing constraint"))
 
-  (class :arxiv-paper-pipeline/MigrationRecord
+  (class :arxiv-research-pipeline/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:arxiv-paper-pipeline/DomainGovernedArtifact])
-    (:primary-key :arxiv-paper-pipeline/migrationId)
-    (:required [:arxiv-paper-pipeline/migrationId :arxiv-paper-pipeline/migrationName :arxiv-paper-pipeline/appliedAt :arxiv-paper-pipeline/isReversible :arxiv-paper-pipeline/affectedEntityCount :arxiv-paper-pipeline/artifactId])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record tracking schema or data migration steps within the repository."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :arxiv-research-pipeline/entityId)
+    (:required [:arxiv-research-pipeline/entityId :arxiv-research-pipeline/migrationVersion :arxiv-research-pipeline/applied :arxiv-research-pipeline/rollbackAvailable :arxiv-research-pipeline/appliedAt :arxiv-research-pipeline/description])
+    (:invariant "A SubmissionJob for a given ResearchPaper must not be created if an existing SubmissionJob already has status=ACCEPTED for the same paper.")
+    (:meaning "Idempotency guard"))
 
-  (relation :arxiv-paper-pipeline/paperHasValidationRun
-    (:from :arxiv-paper-pipeline/ResearchPaper)
-    (:to :arxiv-paper-pipeline/ValidationRun)
-    (:foreign-key :arxiv-paper-pipeline/paperId))
+  (relation :arxiv-research-pipeline/paperValidationRuns
+    (:from :arxiv-research-pipeline/ResearchPaper)
+    (:to :arxiv-research-pipeline/ValidationRun)
+    (:foreign-key :arxiv-research-pipeline/entityId))
 
-  (relation :arxiv-paper-pipeline/validationRunProducedArtifact
-    (:from :arxiv-paper-pipeline/ValidationRun)
-    (:to :arxiv-paper-pipeline/AiueosArtifact)
-    (:foreign-key :arxiv-paper-pipeline/runId))
+  (relation :arxiv-research-pipeline/paperSubmissionJobs
+    (:from :arxiv-research-pipeline/ResearchPaper)
+    (:to :arxiv-research-pipeline/SubmissionJob)
+    (:foreign-key :arxiv-research-pipeline/entityId))
 
-  (relation :arxiv-paper-pipeline/paperHasSubmissionJob
-    (:from :arxiv-paper-pipeline/ResearchPaper)
-    (:to :arxiv-paper-pipeline/SubmissionJob)
-    (:foreign-key :arxiv-paper-pipeline/paperId))
+  (relation :arxiv-research-pipeline/validationRunArtifacts
+    (:from :arxiv-research-pipeline/ValidationRun)
+    (:to :arxiv-research-pipeline/AiueosArtifact)
+    (:foreign-key :arxiv-research-pipeline/entityId))
 
-  (relation :arxiv-paper-pipeline/artifactBelongsToMigration
-    (:from :arxiv-paper-pipeline/AiueosArtifact)
-    (:to :arxiv-paper-pipeline/MigrationRecord)
-    (:foreign-key :arxiv-paper-pipeline/artifactId))
+  (relation :arxiv-research-pipeline/submissionJobArtifacts
+    (:from :arxiv-research-pipeline/SubmissionJob)
+    (:to :arxiv-research-pipeline/AiueosArtifact)
+    (:foreign-key :arxiv-research-pipeline/entityId))
 
-  (relation :arxiv-paper-pipeline/submissionJobTriggeredValidation
-    (:from :arxiv-paper-pipeline/SubmissionJob)
-    (:to :arxiv-paper-pipeline/ValidationRun)
-    (:foreign-key :arxiv-paper-pipeline/jobId))
+  (relation :arxiv-research-pipeline/migrationAffectsPapers
+    (:from :arxiv-research-pipeline/MigrationRecord)
+    (:to :arxiv-research-pipeline/ResearchPaper)
+    (:foreign-key :arxiv-research-pipeline/entityId))
 
-  (action :arxiv-paper-pipeline/submit-paper-to-arxiv
-    (:target :arxiv-paper-pipeline/SubmissionJob)
+  (cross-relation :arxiv-research-pipeline/arxivResearchPipelineToRepositoryAnchor
+    (:from :arxiv-research-pipeline/ResearchPaper)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :arxiv-research-pipeline/repositoryAnchorId))
+
+  (cross-relation :arxiv-research-pipeline/arxivResearchPipelineToCanonicalParent
+    (:from :arxiv-research-pipeline/ResearchPaper)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :arxiv-research-pipeline/canonicalTargetId))
+
+  (action :arxiv-research-pipeline/submit-paper-to-arxiv
+    (:target :arxiv-research-pipeline/SubmissionJob)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new submission job for a validated research paper targeting arXiv."))
+    (:meaning "Creates a new SubmissionJob for a validated ResearchPaper and initiates the arXiv submission workflow."))
 
-  (action :arxiv-paper-pipeline/run-validation-pipeline
-    (:target :arxiv-paper-pipeline/ValidationRun)
+  (action :arxiv-research-pipeline/run-validation-pipeline
+    (:target :arxiv-research-pipeline/ValidationRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new validation run against a research paper using the arxiv-validate pipeline."))
+    (:meaning "Triggers a new ValidationRun against a ResearchPaper using the arxiv-validate WASM pipeline."))
 
-  (action :arxiv-paper-pipeline/publish-aiueos-artifact
-    (:target :arxiv-paper-pipeline/AiueosArtifact)
+  (action :arxiv-research-pipeline/mark-paper-published
+    (:target :arxiv-research-pipeline/ResearchPaper)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks an AIUEOS artifact as published and records its publication timestamp."))
+    (:meaning "Updates a ResearchPaper's submissionStatus to PUBLISHED once arXiv confirms acceptance."))
 
-  (action :arxiv-paper-pipeline/apply-migration
-    (:target :arxiv-paper-pipeline/MigrationRecord)
+  (action :arxiv-research-pipeline/publish-aiueos-artifact
+    (:target :arxiv-research-pipeline/AiueosArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records the application of a schema or data migration to the repository."))
+    (:meaning "Marks an AiueosArtifact as published and records the publication timestamp."))
 
-  (action :arxiv-paper-pipeline/mark-paper-published
-    (:target :arxiv-paper-pipeline/ResearchPaper)
+  (action :arxiv-research-pipeline/apply-migration
+    (:target :arxiv-research-pipeline/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Updates a research paper's publication status to true after successful arXiv submission."))
+    (:meaning "Applies a schema migration to the ontology, updating the MigrationRecord status."))
 
 )

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AiueosArtifact } from './AiueosArtifact.js';
+import type { ResearchPaper } from './ResearchPaper.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,33 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
-    | 'affectedEntityCount'
+    | 'applied'
     | 'appliedAt'
-    | 'artifactId'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'description'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isReversible'
-    | 'migrationId'
-    | 'migrationName'
+    | 'migrationVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rollbackAvailable'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly migratedArtifact: $SingleLinkAccessor<AiueosArtifact>;
+    readonly affectedPapers: ResearchPaper.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AffectedEntityCount'
+     *   display name: 'Applied'
      */
-    readonly affectedEntityCount: $PropType['integer'] | undefined;
+    readonly applied: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +53,9 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly artifactId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,9 +65,21 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
+     *   display name: 'Description'
+     */
+    readonly description: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -80,21 +95,27 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsReversible'
+     *   display name: 'MigrationVersion'
      */
-    readonly isReversible: $PropType['boolean'] | undefined;
+    readonly migrationVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly migrationId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly migrationName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RollbackAvailable'
+     */
+    readonly rollbackAvailable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MigrationRecord';
-  primaryKeyApiName: 'migrationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MigrationRecord.ObjectSet;
     props: MigrationRecord.Props;
     linksType: MigrationRecord.Links;
     strictProps: MigrationRecord.StrictProps;
-    requiredProps: 'migrationId';
+    requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A record tracking schema or data migration steps within the repository.';
+    description: 'A record tracking schema or data migration steps applied to the ontology during pipeline evolution.';
     displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
@@ -146,24 +167,24 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      migratedArtifact: $ObjectMetadata.Link<AiueosArtifact, false>;
+      affectedPapers: $ObjectMetadata.Link<ResearchPaper, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'migrationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AffectedEntityCount'
+       *   display name: 'Applied'
        */
-      affectedEntityCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      applied: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +194,9 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactId'
+       *   display name: 'CanonicalTargetId'
        */
-      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,9 +206,21 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'Description'
+       */
+      description: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +236,27 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReversible'
+       *   display name: 'MigrationVersion'
        */
-      isReversible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      migrationVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationId'
+       *   display name: 'OntologyVerificationState'
        */
-      migrationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationName'
+       *   display name: 'RepositoryAnchorId'
        */
-      migrationName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RollbackAvailable'
+       */
+      rollbackAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.MigrationRecord';
     status: 'ACTIVE';
-    titleProperty: 'migrationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const MigrationRecord = {
   type: 'object',
   apiName: 'MigrationRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'migrationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MigrationRecord',

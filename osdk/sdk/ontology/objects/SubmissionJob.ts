@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ResearchPaper } from './ResearchPaper.js';
-import type { ValidationRun } from './ValidationRun.js';
+import type { AiueosArtifact } from './AiueosArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +18,40 @@ import type {
 
 export namespace SubmissionJob {
   export type PropertyKeys =
+    | 'arxivId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSuccessful'
-    | 'jobId'
-    | 'paperId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resolvedAt'
     | 'retryCount'
+    | 'status'
     | 'submittedAt'
-    | 'targetCategory'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly artifacts: AiueosArtifact.ObjectSet;
     readonly submittedPaper: $SingleLinkAccessor<ResearchPaper>;
-    readonly triggeredRuns: ValidationRun.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArxivId'
+     */
+    readonly arxivId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,6 +67,12 @@ export namespace SubmissionJob {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -64,21 +85,21 @@ export namespace SubmissionJob {
     /**
      *   property status: active
      *
-     *   display name: 'IsSuccessful'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSuccessful: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JobId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly jobId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PaperId'
+     *   display name: 'ResolvedAt'
      */
-    readonly paperId: $PropType['string'] | undefined;
+    readonly resolvedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +109,15 @@ export namespace SubmissionJob {
     /**
      *   property status: active
      *
-     *   display name: 'SubmittedAt'
+     *   display name: 'Status'
      */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetCategory'
+     *   display name: 'SubmittedAt'
      */
-    readonly targetCategory: $PropType['string'] | undefined;
+    readonly submittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +151,16 @@ export interface SubmissionJob extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SubmissionJob';
-  primaryKeyApiName: 'jobId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SubmissionJob.ObjectSet;
     props: SubmissionJob.Props;
     linksType: SubmissionJob.Links;
     strictProps: SubmissionJob.StrictProps;
-    requiredProps: 'jobId';
+    requiredProps: 'entityId';
     apiName: 'SubmissionJob';
-    description: 'A job that submits a validated paper to arXiv via the submit-arxiv script.';
+    description: 'A job that submits a validated research paper to arXiv, tracking the submission lifecycle and API interactions.';
     displayName: 'Submission Job';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,31 @@ export interface SubmissionJob extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      artifacts: $ObjectMetadata.Link<AiueosArtifact, true>;
       submittedPaper: $ObjectMetadata.Link<ResearchPaper, false>;
-      triggeredRuns: $ObjectMetadata.Link<ValidationRun, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'jobId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArxivId'
+       */
+      arxivId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,6 +209,12 @@ export interface SubmissionJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -188,21 +227,21 @@ export interface SubmissionJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSuccessful'
+       *   display name: 'OntologyVerificationState'
        */
-      isSuccessful: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JobId'
+       *   display name: 'RepositoryAnchorId'
        */
-      jobId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PaperId'
+       *   display name: 'ResolvedAt'
        */
-      paperId: $PropertyDef<'string', 'nullable', 'single'>;
+      resolvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +251,15 @@ export interface SubmissionJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SubmittedAt'
+       *   display name: 'Status'
        */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetCategory'
+       *   display name: 'SubmittedAt'
        */
-      targetCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +275,7 @@ export interface SubmissionJob extends $ObjectTypeDefinition {
     };
     rid: 'ri.SubmissionJob';
     status: 'ACTIVE';
-    titleProperty: 'jobId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +285,7 @@ export const SubmissionJob = {
   type: 'object',
   apiName: 'SubmissionJob',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'jobId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SubmissionJob',

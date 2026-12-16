@@ -2,7 +2,7 @@
   "actionTypes": {
     "apply-migration": {
       "apiName": "apply-migration",
-      "description": "Records the application of a schema or data migration to the repository.",
+      "description": "Applies a schema migration to the ontology, updating the MigrationRecord status.",
       "displayName": "Apply Migration",
       "operations": [
         {
@@ -11,13 +11,13 @@
         }
       ],
       "parameters": {
-        "affectedEntityCount": {
+        "applied": {
           "dataType": {
-            "type": "integer"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "AffectedEntityCount",
-          "required": false,
+          "displayName": "Applied",
+          "required": true,
           "typeClasses": []
         },
         "appliedAt": {
@@ -26,15 +26,15 @@
           },
           "description": "",
           "displayName": "AppliedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "artifactId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -47,12 +47,30 @@
           "required": true,
           "typeClasses": []
         },
+        "description": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Description",
+          "required": false,
+          "typeClasses": []
+        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -118,30 +136,39 @@
             }
           }
         },
-        "isReversible": {
+        "migrationVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "MigrationVersion",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rollbackAvailable": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsReversible",
-          "required": true,
-          "typeClasses": []
-        },
-        "migrationId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "MigrationId",
-          "required": true,
-          "typeClasses": []
-        },
-        "migrationName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "MigrationName",
+          "displayName": "RollbackAvailable",
           "required": true,
           "typeClasses": []
         },
@@ -169,7 +196,7 @@
     },
     "mark-paper-published": {
       "apiName": "mark-paper-published",
-      "description": "Updates a research paper's publication status to true after successful arXiv submission.",
+      "description": "Updates a ResearchPaper's submissionStatus to PUBLISHED once arXiv confirms acceptance.",
       "displayName": "Mark Paper Published",
       "operations": [
         {
@@ -187,6 +214,24 @@
           "required": true,
           "typeClasses": []
         },
+        "authors": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Authors",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -202,6 +247,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -267,31 +321,40 @@
             }
           }
         },
-        "isPublished": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublished",
-          "required": false,
-          "typeClasses": []
-        },
-        "paperId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PaperId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "submissionDate": {
+        "primaryCategory": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SubmissionDate",
-          "required": true,
+          "displayName": "PrimaryCategory",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "submissionStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SubmissionStatus",
+          "required": false,
           "typeClasses": []
         },
         "texSourcePath": {
@@ -336,7 +399,7 @@
     },
     "publish-aiueos-artifact": {
       "apiName": "publish-aiueos-artifact",
-      "description": "Marks an AIUEOS artifact as published and records its publication timestamp.",
+      "description": "Marks an AiueosArtifact as published and records the publication timestamp.",
       "displayName": "Publish AIUEOS Artifact",
       "operations": [
         {
@@ -345,15 +408,6 @@
         }
       ],
       "parameters": {
-        "artifactId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ArtifactId",
-          "required": true,
-          "typeClasses": []
-        },
         "artifactType": {
           "dataType": {
             "type": "string"
@@ -363,13 +417,13 @@
           "required": true,
           "typeClasses": []
         },
-        "buildTimestamp": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BuildTimestamp",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -387,6 +441,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -461,22 +524,49 @@
             }
           }
         },
-        "isPublic": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublic",
-          "required": false,
-          "typeClasses": []
-        },
-        "runId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunId",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "published": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Published",
+          "required": false,
+          "typeClasses": []
+        },
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sha256Digest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Sha256Digest",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,7 +593,7 @@
     },
     "run-validation-pipeline": {
       "apiName": "run-validation-pipeline",
-      "description": "Initiates a new validation run against a research paper using the arxiv-validate pipeline.",
+      "description": "Triggers a new ValidationRun against a ResearchPaper using the arxiv-validate WASM pipeline.",
       "displayName": "Run Validation Pipeline",
       "operations": [
         {
@@ -512,13 +602,22 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CompletedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -539,13 +638,22 @@
           "required": true,
           "typeClasses": []
         },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
         "errorCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
           "displayName": "ErrorCount",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "executionMode": {
@@ -610,40 +718,31 @@
             }
           }
         },
-        "jobId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "JobId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "paperId": {
+        "passed": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "PaperId",
-          "required": false,
-          "typeClasses": []
-        },
-        "parityScore": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ParityScore",
-          "required": false,
-          "typeClasses": []
-        },
-        "runId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RunId",
+          "displayName": "Passed",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "startedAt": {
@@ -652,16 +751,7 @@
           },
           "description": "",
           "displayName": "StartedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "status": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Status",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -681,6 +771,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "warningCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "WarningCount",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.run-validation-pipeline",
@@ -688,7 +787,7 @@
     },
     "submit-paper-to-arxiv": {
       "apiName": "submit-paper-to-arxiv",
-      "description": "Creates a new submission job for a validated research paper targeting arXiv.",
+      "description": "Creates a new SubmissionJob for a validated ResearchPaper and initiates the arXiv submission workflow.",
       "displayName": "Submit Paper to arXiv",
       "operations": [
         {
@@ -697,6 +796,24 @@
         }
       ],
       "parameters": {
+        "arxivId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArxivId",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -712,6 +829,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -777,30 +903,30 @@
             }
           }
         },
-        "isSuccessful": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsSuccessful",
-          "required": true,
-          "typeClasses": []
-        },
-        "jobId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "JobId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "paperId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PaperId",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolvedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ResolvedAt",
           "required": false,
           "typeClasses": []
         },
@@ -810,7 +936,16 @@
           },
           "description": "",
           "displayName": "RetryCount",
-          "required": false,
+          "required": true,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
+          "required": true,
           "typeClasses": []
         },
         "submittedAt": {
@@ -819,16 +954,7 @@
           },
           "description": "",
           "displayName": "SubmittedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "targetCategory": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TargetCategory",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -856,117 +982,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-arxiv under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AiueosArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -978,17 +1096,18 @@
           "apiName": "producingRun",
           "cardinality": "ONE",
           "displayName": "producingRun",
-          "foreignKeyPropertyApiName": "runId",
-          "linkTypeRid": "ri.ValidationRun.validation-run-produced-artifact.AiueosArtifact",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ValidationRun.validation-run-artifacts.AiueosArtifact",
           "objectTypeApiName": "ValidationRun",
           "status": "ACTIVE"
         },
         {
-          "apiName": "relatedMigrations",
-          "cardinality": "MANY",
-          "displayName": "relatedMigrations",
-          "linkTypeRid": "ri.AiueosArtifact.artifact-belongs-to-migration.MigrationRecord",
-          "objectTypeApiName": "MigrationRecord",
+          "apiName": "submittedByJob",
+          "cardinality": "ONE",
+          "displayName": "submittedByJob",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SubmissionJob.submission-job-artifacts.AiueosArtifact",
+          "objectTypeApiName": "SubmissionJob",
           "status": "ACTIVE"
         }
       ],
@@ -996,7 +1115,7 @@
         "aliases": [],
         "apiName": "AiueosArtifact",
         "datasources": [],
-        "description": "A compiled or published AIUEOS artifact such as a WASM module or EDN provenance record.",
+        "description": "A published AIUEOS artifact (WASM module, EDN spec, or provenance record) produced by the arxiv-validate pipeline.",
         "displayName": "AIUEOS Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1004,20 +1123,8 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "artifactId",
+        "primaryKey": "entityId",
         "properties": {
-          "artifactId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ArtifactId",
-            "rid": "ri.AiueosArtifact.artifactId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "artifactType": {
             "dataType": {
               "type": "string"
@@ -1030,12 +1137,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "buildTimestamp": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "BuildTimestamp",
-            "rid": "ri.AiueosArtifact.buildTimestamp",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AiueosArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1060,6 +1167,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.AiueosArtifact.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.AiueosArtifact.entityId",
             "status": {
               "type": "active"
             },
@@ -1102,24 +1221,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublic": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPublic",
-            "rid": "ri.AiueosArtifact.isPublic",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AiueosArtifact.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runId": {
+          "published": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Published",
+            "rid": "ri.AiueosArtifact.published",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publishedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PublishedAt",
+            "rid": "ri.AiueosArtifact.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunId",
-            "rid": "ri.AiueosArtifact.runId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AiueosArtifact.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sha256Digest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Sha256Digest",
+            "rid": "ri.AiueosArtifact.sha256Digest",
             "status": {
               "type": "active"
             },
@@ -1153,14 +1308,14 @@
         },
         "rid": "ri.AiueosArtifact",
         "status": "ACTIVE",
-        "titleProperty": "artifactId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "MigrationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1169,12 +1324,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "migratedArtifact",
-          "cardinality": "ONE",
-          "displayName": "migratedArtifact",
-          "foreignKeyPropertyApiName": "artifactId",
-          "linkTypeRid": "ri.AiueosArtifact.artifact-belongs-to-migration.MigrationRecord",
-          "objectTypeApiName": "AiueosArtifact",
+          "apiName": "affectedPapers",
+          "cardinality": "MANY",
+          "displayName": "affectedPapers",
+          "linkTypeRid": "ri.MigrationRecord.migration-affects-papers.ResearchPaper",
+          "objectTypeApiName": "ResearchPaper",
           "status": "ACTIVE"
         }
       ],
@@ -1182,7 +1336,7 @@
         "aliases": [],
         "apiName": "MigrationRecord",
         "datasources": [],
-        "description": "A record tracking schema or data migration steps within the repository.",
+        "description": "A record tracking schema or data migration steps applied to the ontology during pipeline evolution.",
         "displayName": "Migration Record",
         "icon": {
           "color": "#2D72D2",
@@ -1190,14 +1344,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "migrationId",
+        "primaryKey": "entityId",
         "properties": {
-          "affectedEntityCount": {
+          "applied": {
             "dataType": {
-              "type": "integer"
+              "type": "boolean"
             },
-            "displayName": "AffectedEntityCount",
-            "rid": "ri.MigrationRecord.affectedEntityCount",
+            "displayName": "Applied",
+            "rid": "ri.MigrationRecord.applied",
             "status": {
               "type": "active"
             },
@@ -1216,12 +1370,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "artifactId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactId",
-            "rid": "ri.MigrationRecord.artifactId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MigrationRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1240,12 +1394,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "description": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Description",
+            "rid": "ri.MigrationRecord.description",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.MigrationRecord.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.MigrationRecord.entityId",
             "status": {
               "type": "active"
             },
@@ -1276,36 +1454,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isReversible": {
+          "migrationVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "MigrationVersion",
+            "rid": "ri.MigrationRecord.migrationVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MigrationRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MigrationRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rollbackAvailable": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsReversible",
-            "rid": "ri.MigrationRecord.isReversible",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "migrationId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "MigrationId",
-            "rid": "ri.MigrationRecord.migrationId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "migrationName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "MigrationName",
-            "rid": "ri.MigrationRecord.migrationName",
+            "displayName": "RollbackAvailable",
+            "rid": "ri.MigrationRecord.rollbackAvailable",
             "status": {
               "type": "active"
             },
@@ -1339,14 +1529,14 @@
         },
         "rid": "ri.MigrationRecord",
         "status": "ACTIVE",
-        "titleProperty": "migrationId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ResearchPaper": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1358,7 +1548,7 @@
           "apiName": "validationRuns",
           "cardinality": "MANY",
           "displayName": "validationRuns",
-          "linkTypeRid": "ri.ResearchPaper.paper-has-validation-run.ValidationRun",
+          "linkTypeRid": "ri.ResearchPaper.paper-validation-runs.ValidationRun",
           "objectTypeApiName": "ValidationRun",
           "status": "ACTIVE"
         },
@@ -1366,8 +1556,35 @@
           "apiName": "submissionJobs",
           "cardinality": "MANY",
           "displayName": "submissionJobs",
-          "linkTypeRid": "ri.ResearchPaper.paper-has-submission-job.SubmissionJob",
+          "linkTypeRid": "ri.ResearchPaper.paper-submission-jobs.SubmissionJob",
           "objectTypeApiName": "SubmissionJob",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "migrationSource",
+          "cardinality": "ONE",
+          "displayName": "migrationSource",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MigrationRecord.migration-affects-papers.ResearchPaper",
+          "objectTypeApiName": "MigrationRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.arxiv-research-pipeline-to-repository-anchor.ResearchPaper",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.arxiv-research-pipeline-to-canonical-parent.ResearchPaper",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1375,7 +1592,7 @@
         "aliases": [],
         "apiName": "ResearchPaper",
         "datasources": [],
-        "description": "A TeX/LaTeX research paper manuscript tracked in the arXiv repository.",
+        "description": "A LaTeX research paper tracked through the arxiv-validate pipeline, from source TeX file to arXiv submission.",
         "displayName": "Research Paper",
         "icon": {
           "color": "#2D72D2",
@@ -1383,7 +1600,7 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "paperId",
+        "primaryKey": "entityId",
         "properties": {
           "abstract": {
             "dataType": {
@@ -1391,6 +1608,30 @@
             },
             "displayName": "Abstract",
             "rid": "ri.ResearchPaper.abstract",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "authors": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Authors",
+            "rid": "ri.ResearchPaper.authors",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ResearchPaper.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1421,6 +1662,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ResearchPaper.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1445,36 +1698,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsPublished",
-            "rid": "ri.ResearchPaper.isPublished",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "paperId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PaperId",
-            "rid": "ri.ResearchPaper.paperId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ResearchPaper.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "submissionDate": {
+          "primaryCategory": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "SubmissionDate",
-            "rid": "ri.ResearchPaper.submissionDate",
+            "displayName": "PrimaryCategory",
+            "rid": "ri.ResearchPaper.primaryCategory",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ResearchPaper.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "submissionStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SubmissionStatus",
+            "rid": "ri.ResearchPaper.submissionStatus",
             "status": {
               "type": "active"
             },
@@ -1532,14 +1797,14 @@
         },
         "rid": "ri.ResearchPaper",
         "status": "ACTIVE",
-        "titleProperty": "paperId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SubmissionJob": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1551,17 +1816,17 @@
           "apiName": "submittedPaper",
           "cardinality": "ONE",
           "displayName": "submittedPaper",
-          "foreignKeyPropertyApiName": "paperId",
-          "linkTypeRid": "ri.ResearchPaper.paper-has-submission-job.SubmissionJob",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ResearchPaper.paper-submission-jobs.SubmissionJob",
           "objectTypeApiName": "ResearchPaper",
           "status": "ACTIVE"
         },
         {
-          "apiName": "triggeredRuns",
+          "apiName": "artifacts",
           "cardinality": "MANY",
-          "displayName": "triggeredRuns",
-          "linkTypeRid": "ri.SubmissionJob.submission-job-triggered-validation.ValidationRun",
-          "objectTypeApiName": "ValidationRun",
+          "displayName": "artifacts",
+          "linkTypeRid": "ri.SubmissionJob.submission-job-artifacts.AiueosArtifact",
+          "objectTypeApiName": "AiueosArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1569,7 +1834,7 @@
         "aliases": [],
         "apiName": "SubmissionJob",
         "datasources": [],
-        "description": "A job that submits a validated paper to arXiv via the submit-arxiv script.",
+        "description": "A job that submits a validated research paper to arXiv, tracking the submission lifecycle and API interactions.",
         "displayName": "Submission Job",
         "icon": {
           "color": "#2D72D2",
@@ -1577,8 +1842,32 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "jobId",
+        "primaryKey": "entityId",
         "properties": {
+          "arxivId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ArxivId",
+            "rid": "ri.SubmissionJob.arxivId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SubmissionJob.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1597,6 +1886,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.SubmissionJob.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.SubmissionJob.entityId",
             "status": {
               "type": "active"
             },
@@ -1627,36 +1928,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSuccessful": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsSuccessful",
-            "rid": "ri.SubmissionJob.isSuccessful",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SubmissionJob.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "jobId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "JobId",
-            "rid": "ri.SubmissionJob.jobId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SubmissionJob.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "paperId": {
+          "resolvedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "PaperId",
-            "rid": "ri.SubmissionJob.paperId",
+            "displayName": "ResolvedAt",
+            "rid": "ri.SubmissionJob.resolvedAt",
             "status": {
               "type": "active"
             },
@@ -1675,24 +1976,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "submittedAt": {
+          "status": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "SubmittedAt",
-            "rid": "ri.SubmissionJob.submittedAt",
+            "displayName": "Status",
+            "rid": "ri.SubmissionJob.status",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetCategory": {
+          "submittedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "TargetCategory",
-            "rid": "ri.SubmissionJob.targetCategory",
+            "displayName": "SubmittedAt",
+            "rid": "ri.SubmissionJob.submittedAt",
             "status": {
               "type": "active"
             },
@@ -1726,14 +2027,14 @@
         },
         "rid": "ri.SubmissionJob",
         "status": "ACTIVE",
-        "titleProperty": "jobId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ValidationRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1745,26 +2046,17 @@
           "apiName": "validatedPaper",
           "cardinality": "ONE",
           "displayName": "validatedPaper",
-          "foreignKeyPropertyApiName": "paperId",
-          "linkTypeRid": "ri.ResearchPaper.paper-has-validation-run.ValidationRun",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ResearchPaper.paper-validation-runs.ValidationRun",
           "objectTypeApiName": "ResearchPaper",
           "status": "ACTIVE"
         },
         {
-          "apiName": "producedArtifacts",
+          "apiName": "artifacts",
           "cardinality": "MANY",
-          "displayName": "producedArtifacts",
-          "linkTypeRid": "ri.ValidationRun.validation-run-produced-artifact.AiueosArtifact",
+          "displayName": "artifacts",
+          "linkTypeRid": "ri.ValidationRun.validation-run-artifacts.AiueosArtifact",
           "objectTypeApiName": "AiueosArtifact",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "triggeringJob",
-          "cardinality": "ONE",
-          "displayName": "triggeringJob",
-          "foreignKeyPropertyApiName": "jobId",
-          "linkTypeRid": "ri.SubmissionJob.submission-job-triggered-validation.ValidationRun",
-          "objectTypeApiName": "SubmissionJob",
           "status": "ACTIVE"
         }
       ],
@@ -1772,7 +2064,7 @@
         "aliases": [],
         "apiName": "ValidationRun",
         "datasources": [],
-        "description": "A single execution of the arxiv-validate pipeline against a paper.",
+        "description": "A single execution of the arxiv-validate pipeline against a research paper, producing a validation digest and pass/fail result.",
         "displayName": "Validation Run",
         "icon": {
           "color": "#2D72D2",
@@ -1780,8 +2072,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "runId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ValidationRun.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1812,6 +2116,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ValidationRun.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ValidationRun.entityId",
             "status": {
               "type": "active"
             },
@@ -1854,48 +2170,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "jobId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "JobId",
-            "rid": "ri.ValidationRun.jobId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ValidationRun.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "paperId": {
+          "passed": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "PaperId",
-            "rid": "ri.ValidationRun.paperId",
+            "displayName": "Passed",
+            "rid": "ri.ValidationRun.passed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "parityScore": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "ParityScore",
-            "rid": "ri.ValidationRun.parityScore",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "runId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunId",
-            "rid": "ri.ValidationRun.runId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ValidationRun.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1908,18 +2212,6 @@
             },
             "displayName": "StartedAt",
             "rid": "ri.ValidationRun.startedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "status": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Status",
-            "rid": "ri.ValidationRun.status",
             "status": {
               "type": "active"
             },
@@ -1949,61 +2241,195 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "warningCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "WarningCount",
+            "rid": "ri.ValidationRun.warningCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.ValidationRun",
         "status": "ACTIVE",
-        "titleProperty": "runId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "arxivResearchPipelineGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "arxivResearchPipelineGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.arxiv-research-pipeline-to-repository-anchor.ResearchPaper",
+          "objectTypeApiName": "ResearchPaper",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "arxivResearchPipelineDomainItems",
+          "cardinality": "MANY",
+          "displayName": "arxivResearchPipelineDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.arxiv-research-pipeline-to-canonical-parent.ResearchPaper",
+          "objectTypeApiName": "ResearchPaper",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppArxiv",
-    "description": "Ontology for managing arXiv paper submissions, validation pipelines, and AIUEOS artifact provenance tracking.",
-    "displayName": "ArXiv Paper Pipeline Ontology",
+    "description": "Governed ontology for the arxiv-validate AIUEOS pipeline covering research papers, validation runs, submission jobs, migration records, and published artifacts.",
+    "displayName": "ArXiv Research Pipeline Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-arxiv-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
