@@ -3,6 +3,9 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ValidationRun } from './ValidationRun.js';
 import type { SubmissionJob } from './SubmissionJob.js';
+import type { MigrationRecord } from './MigrationRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,19 +22,26 @@ import type {
 export namespace ResearchPaper {
   export type PropertyKeys =
     | 'abstract'
+    | 'authors'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'paperId'
-    | 'submissionDate'
+    | 'ontologyVerificationState'
+    | 'primaryCategory'
+    | 'repositoryAnchorId'
+    | 'submissionStatus'
     | 'texSourcePath'
     | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly migrationSource: $SingleLinkAccessor<MigrationRecord>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly submissionJobs: SubmissionJob.ObjectSet;
     readonly validationRuns: ValidationRun.ObjectSet;
   }
@@ -43,6 +53,18 @@ export namespace ResearchPaper {
      *   display name: 'Abstract'
      */
     readonly abstract: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Authors'
+     */
+    readonly authors: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,6 +80,12 @@ export namespace ResearchPaper {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -70,21 +98,27 @@ export namespace ResearchPaper {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PaperId'
+     *   display name: 'PrimaryCategory'
      */
-    readonly paperId: $PropType['string'];
+    readonly primaryCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmissionDate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly submissionDate: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubmissionStatus'
+     */
+    readonly submissionStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +164,16 @@ export interface ResearchPaper extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ResearchPaper';
-  primaryKeyApiName: 'paperId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ResearchPaper.ObjectSet;
     props: ResearchPaper.Props;
     linksType: ResearchPaper.Links;
     strictProps: ResearchPaper.StrictProps;
-    requiredProps: 'paperId';
+    requiredProps: 'entityId';
     apiName: 'ResearchPaper';
-    description: 'A TeX/LaTeX research paper manuscript tracked in the arXiv repository.';
+    description: 'A LaTeX research paper tracked through the arxiv-validate pipeline, from source TeX file to arXiv submission.';
     displayName: 'Research Paper';
     icon: {
       type: 'blueprint';
@@ -148,17 +182,20 @@ export interface ResearchPaper extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      migrationSource: $ObjectMetadata.Link<MigrationRecord, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       submissionJobs: $ObjectMetadata.Link<SubmissionJob, true>;
       validationRuns: $ObjectMetadata.Link<ValidationRun, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'paperId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -167,6 +204,18 @@ export interface ResearchPaper extends $ObjectTypeDefinition {
        *   display name: 'Abstract'
        */
       abstract: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Authors'
+       */
+      authors: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,6 +231,12 @@ export interface ResearchPaper extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -194,21 +249,27 @@ export interface ResearchPaper extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PaperId'
+       *   display name: 'PrimaryCategory'
        */
-      paperId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      primaryCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmissionDate'
+       *   display name: 'RepositoryAnchorId'
        */
-      submissionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubmissionStatus'
+       */
+      submissionStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +297,7 @@ export interface ResearchPaper extends $ObjectTypeDefinition {
     };
     rid: 'ri.ResearchPaper';
     status: 'ACTIVE';
-    titleProperty: 'paperId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +307,7 @@ export const ResearchPaper = {
   type: 'object',
   apiName: 'ResearchPaper',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'paperId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ResearchPaper',

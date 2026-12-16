@@ -11,20 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace applyMigration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    affectedEntityCount: {
-      displayName: 'AffectedEntityCount';
+    applied: {
+      displayName: 'Applied';
       multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      nullable: false;
+      type: 'boolean';
     };
     appliedAt: {
       displayName: 'AppliedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
-    artifactId: {
-      displayName: 'ArtifactId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -35,11 +35,23 @@ export namespace applyMigration {
       nullable: false;
       type: 'timestamp';
     };
+    description: {
+      displayName: 'Description';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,23 +65,29 @@ export namespace applyMigration {
       nullable: false;
       type: 'string';
     };
-    isReversible: {
-      displayName: 'IsReversible';
+    migrationVersion: {
+      displayName: 'MigrationVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rollbackAvailable: {
+      displayName: 'RollbackAvailable';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    migrationId: {
-      displayName: 'MigrationId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    migrationName: {
-      displayName: 'MigrationName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +104,34 @@ export namespace applyMigration {
   };
 
   /**
-   * Records the application of a schema or data migration to the repository.
+   * Applies a schema migration to the ontology, updating the MigrationRecord status.
    */
   export interface Params {
-    readonly affectedEntityCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly applied: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly appliedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly appliedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly artifactId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly description?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isReversible: ActionParam.PrimitiveType<'boolean'>;
+    readonly migrationVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly migrationId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly migrationName: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rollbackAvailable: ActionParam.PrimitiveType<'boolean'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace applyMigration {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records the application of a schema or data migration to the repository.
+     * Applies a schema migration to the ontology, updating the MigrationRecord status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: applyMigration.Params,
@@ -132,29 +156,32 @@ export namespace applyMigration {
 }
 
 /**
- * Records the application of a schema or data migration to the repository.
+ * Applies a schema migration to the ontology, updating the MigrationRecord status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [affectedEntityCount]
- * @param {ActionParam.PrimitiveType<"timestamp">} appliedAt
- * @param {ActionParam.PrimitiveType<"string">} [artifactId]
+ * @param {ActionParam.PrimitiveType<"boolean">} applied
+ * @param {ActionParam.PrimitiveType<"timestamp">} [appliedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [description]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isReversible
- * @param {ActionParam.PrimitiveType<"string">} migrationId
- * @param {ActionParam.PrimitiveType<"string">} migrationName
+ * @param {ActionParam.PrimitiveType<"string">} migrationVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} rollbackAvailable
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface applyMigration extends ActionDefinition<applyMigration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'applyMigration';
-    description: 'Records the application of a schema or data migration to the repository.';
+    description: 'Applies a schema migration to the ontology, updating the MigrationRecord status.';
     displayName: 'Apply Migration';
     modifiedEntities: {
       MigrationRecord: {

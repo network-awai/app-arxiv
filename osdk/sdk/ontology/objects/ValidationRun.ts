@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ResearchPaper } from './ResearchPaper.js';
 import type { AiueosArtifact } from './AiueosArtifact.js';
-import type { SubmissionJob } from './SubmissionJob.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,28 +18,34 @@ import type {
 
 export namespace ValidationRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'errorCount'
     | 'executionMode'
     | 'governanceStatus'
-    | 'jobId'
-    | 'paperId'
-    | 'parityScore'
-    | 'runId'
+    | 'ontologyVerificationState'
+    | 'passed'
+    | 'repositoryAnchorId'
     | 'startedAt'
-    | 'status'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'warningCount';
 
   export interface Links {
-    readonly producedArtifacts: AiueosArtifact.ObjectSet;
-    readonly triggeringJob: $SingleLinkAccessor<SubmissionJob>;
+    readonly artifacts: AiueosArtifact.ObjectSet;
     readonly validatedPaper: $SingleLinkAccessor<ResearchPaper>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,6 +67,12 @@ export namespace ValidationRun {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ErrorCount'
      */
     readonly errorCount: $PropType['integer'] | undefined;
@@ -80,39 +91,27 @@ export namespace ValidationRun {
     /**
      *   property status: active
      *
-     *   display name: 'JobId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly jobId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PaperId'
+     *   display name: 'Passed'
      */
-    readonly paperId: $PropType['string'] | undefined;
+    readonly passed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ParityScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly parityScore: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RunId'
-     */
-    readonly runId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'StartedAt'
      */
     readonly startedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Status'
-     */
-    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -125,6 +124,12 @@ export namespace ValidationRun {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WarningCount'
+     */
+    readonly warningCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,16 +151,16 @@ export interface ValidationRun extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ValidationRun';
-  primaryKeyApiName: 'runId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ValidationRun.ObjectSet;
     props: ValidationRun.Props;
     linksType: ValidationRun.Links;
     strictProps: ValidationRun.StrictProps;
-    requiredProps: 'runId';
+    requiredProps: 'entityId';
     apiName: 'ValidationRun';
-    description: 'A single execution of the arxiv-validate pipeline against a paper.';
+    description: 'A single execution of the arxiv-validate pipeline against a research paper, producing a validation digest and pass/fail result.';
     displayName: 'Validation Run';
     icon: {
       type: 'blueprint';
@@ -164,20 +169,25 @@ export interface ValidationRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producedArtifacts: $ObjectMetadata.Link<AiueosArtifact, true>;
-      triggeringJob: $ObjectMetadata.Link<SubmissionJob, false>;
+      artifacts: $ObjectMetadata.Link<AiueosArtifact, true>;
       validatedPaper: $ObjectMetadata.Link<ResearchPaper, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'runId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,6 +209,12 @@ export interface ValidationRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ErrorCount'
        */
       errorCount: $PropertyDef<'integer', 'nullable', 'single'>;
@@ -217,39 +233,27 @@ export interface ValidationRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'JobId'
+       *   display name: 'OntologyVerificationState'
        */
-      jobId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PaperId'
+       *   display name: 'Passed'
        */
-      paperId: $PropertyDef<'string', 'nullable', 'single'>;
+      passed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ParityScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      parityScore: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RunId'
-       */
-      runId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'StartedAt'
        */
       startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Status'
-       */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -262,10 +266,16 @@ export interface ValidationRun extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WarningCount'
+       */
+      warningCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.ValidationRun';
     status: 'ACTIVE';
-    titleProperty: 'runId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -275,7 +285,7 @@ export const ValidationRun = {
   type: 'object',
   apiName: 'ValidationRun',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'runId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ValidationRun',

@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runValidationPipeline {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     createdAt: {
@@ -29,10 +35,16 @@ export namespace runValidationPipeline {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     errorCount: {
       displayName: 'ErrorCount';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
     executionMode: {
@@ -47,41 +59,29 @@ export namespace runValidationPipeline {
       nullable: false;
       type: 'string';
     };
-    jobId: {
-      displayName: 'JobId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    paperId: {
-      displayName: 'PaperId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    parityScore: {
-      displayName: 'ParityScore';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
-    runId: {
-      displayName: 'RunId';
+    passed: {
+      displayName: 'Passed';
       multiplicity: false;
       nullable: false;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     startedAt: {
       displayName: 'StartedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
-    };
-    status: {
-      displayName: 'Status';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -95,45 +95,53 @@ export namespace runValidationPipeline {
       nullable: false;
       type: 'string';
     };
+    warningCount: {
+      displayName: 'WarningCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
   };
 
   /**
-   * Initiates a new validation run against a research paper using the arxiv-validate pipeline.
+   * Triggers a new ValidationRun against a ResearchPaper using the arxiv-validate WASM pipeline.
    */
   export interface Params {
-    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly errorCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
+    readonly errorCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly jobId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly paperId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly passed: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly parityScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runId: ActionParam.PrimitiveType<'string'>;
-
-    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly status: ActionParam.PrimitiveType<'string'>;
+    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly warningCount: ActionParam.PrimitiveType<'integer'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new validation run against a research paper using the arxiv-validate pipeline.
+     * Triggers a new ValidationRun against a ResearchPaper using the arxiv-validate WASM pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runValidationPipeline.Params,
@@ -148,31 +156,32 @@ export namespace runValidationPipeline {
 }
 
 /**
- * Initiates a new validation run against a research paper using the arxiv-validate pipeline.
+ * Triggers a new ValidationRun against a ResearchPaper using the arxiv-validate WASM pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"integer">} [errorCount]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"integer">} errorCount
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [jobId]
- * @param {ActionParam.PrimitiveType<"string">} [paperId]
- * @param {ActionParam.PrimitiveType<"double">} [parityScore]
- * @param {ActionParam.PrimitiveType<"string">} runId
- * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
- * @param {ActionParam.PrimitiveType<"string">} status
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} passed
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"integer">} warningCount
  */
 export interface runValidationPipeline extends ActionDefinition<runValidationPipeline.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runValidationPipeline';
-    description: 'Initiates a new validation run against a research paper using the arxiv-validate pipeline.';
+    description: 'Triggers a new ValidationRun against a ResearchPaper using the arxiv-validate WASM pipeline.';
     displayName: 'Run Validation Pipeline';
     modifiedEntities: {
       ValidationRun: {

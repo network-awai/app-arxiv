@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-arxiv under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,25 @@ export const objResearchPaper = defineObject({
   apiName: "ResearchPaper",
   displayName: "Research Paper",
   pluralDisplayName: "Research Papers",
-  description: "A TeX/LaTeX research paper manuscript tracked in the arXiv repository.",
-  primaryKeyPropertyApiName: "paperId",
-  titlePropertyApiName: "paperId",
+  description: "A LaTeX research paper tracked through the arxiv-validate pipeline, from source TeX file to arXiv submission.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    paperId: str(),
+    entityId: str(),
     title: str(),
+    authors: str(),
     abstract: str(),
-    submissionDate: ts(),
-    isPublished: bool(),
     texSourcePath: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    primaryCategory: str(),
+    submissionStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,47 +156,24 @@ export const objValidationRun = defineObject({
   apiName: "ValidationRun",
   displayName: "Validation Run",
   pluralDisplayName: "Validation Runs",
-  description: "A single execution of the arxiv-validate pipeline against a paper.",
-  primaryKeyPropertyApiName: "runId",
-  titlePropertyApiName: "runId",
+  description: "A single execution of the arxiv-validate pipeline against a research paper, producing a validation digest and pass/fail result.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    runId: str(),
-    status: str(),
+    entityId: str(),
+    passed: bool(),
+    errorCount: int(),
+    warningCount: int(),
     startedAt: ts(),
     completedAt: ts(),
-    errorCount: int(),
-    parityScore: dbl(),
-    paperId: str(),
-    jobId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAiueosArtifact = defineObject({
-  apiName: "AiueosArtifact",
-  displayName: "AIUEOS Artifact",
-  pluralDisplayName: "AIUEOS Artifacts",
-  description: "A compiled or published AIUEOS artifact such as a WASM module or EDN provenance record.",
-  primaryKeyPropertyApiName: "artifactId",
-  titlePropertyApiName: "artifactId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    artifactId: str(),
-    artifactType: str(),
-    filePath: str(),
-    buildTimestamp: ts(),
-    isPublic: bool(),
-    runId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -158,21 +183,51 @@ export const objSubmissionJob = defineObject({
   apiName: "SubmissionJob",
   displayName: "Submission Job",
   pluralDisplayName: "Submission Jobs",
-  description: "A job that submits a validated paper to arXiv via the submit-arxiv script.",
-  primaryKeyPropertyApiName: "jobId",
-  titlePropertyApiName: "jobId",
+  description: "A job that submits a validated research paper to arXiv, tracking the submission lifecycle and API interactions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    jobId: str(),
-    targetCategory: str(),
-    submittedAt: ts(),
-    isSuccessful: bool(),
+    entityId: str(),
+    arxivId: str(),
+    status: str(),
     retryCount: int(),
-    paperId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    submittedAt: ts(),
+    resolvedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAiueosArtifact = defineObject({
+  apiName: "AiueosArtifact",
+  displayName: "AIUEOS Artifact",
+  pluralDisplayName: "AIUEOS Artifacts",
+  description: "A published AIUEOS artifact (WASM module, EDN spec, or provenance record) produced by the arxiv-validate pipeline.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    artifactType: str(),
+    filePath: str(),
+    sha256Digest: str(),
+    published: bool(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,28 +237,31 @@ export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
   displayName: "Migration Record",
   pluralDisplayName: "Migration Records",
-  description: "A record tracking schema or data migration steps within the repository.",
-  primaryKeyPropertyApiName: "migrationId",
-  titlePropertyApiName: "migrationId",
+  description: "A record tracking schema or data migration steps applied to the ontology during pipeline evolution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    migrationId: str(),
-    migrationName: str(),
+    entityId: str(),
+    migrationVersion: str(),
+    applied: bool(),
+    rollbackAvailable: bool(),
     appliedAt: ts(),
-    isReversible: bool(),
-    affectedEntityCount: int(),
-    artifactId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    description: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkPaperHasValidationRun = defineLink({
-  apiName: "paperHasValidationRun",
+export const linkPaperValidationRuns = defineLink({
+  apiName: "paperValidationRuns",
   one: {
     object: objResearchPaper,
     metadata: {
@@ -222,34 +280,11 @@ export const linkPaperHasValidationRun = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "paperId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkValidationRunProducedArtifact = defineLink({
-  apiName: "validationRunProducedArtifact",
-  one: {
-    object: objValidationRun,
-    metadata: {
-      apiName: "producedArtifacts",
-      displayName: "producedArtifacts",
-      pluralDisplayName: "producedArtifacts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAiueosArtifact,
-    metadata: {
-      apiName: "producingRun",
-      displayName: "producingRun",
-      pluralDisplayName: "producingRun",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "runId",
-});
-
-export const linkPaperHasSubmissionJob = defineLink({
-  apiName: "paperHasSubmissionJob",
+export const linkPaperSubmissionJobs = defineLink({
+  apiName: "paperSubmissionJobs",
   one: {
     object: objResearchPaper,
     metadata: {
@@ -268,66 +303,135 @@ export const linkPaperHasSubmissionJob = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "paperId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkArtifactBelongsToMigration = defineLink({
-  apiName: "artifactBelongsToMigration",
+export const linkValidationRunArtifacts = defineLink({
+  apiName: "validationRunArtifacts",
   one: {
-    object: objAiueosArtifact,
+    object: objValidationRun,
     metadata: {
-      apiName: "relatedMigrations",
-      displayName: "relatedMigrations",
-      pluralDisplayName: "relatedMigrations",
+      apiName: "artifacts",
+      displayName: "artifacts",
+      pluralDisplayName: "artifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMigrationRecord,
+    object: objAiueosArtifact,
     metadata: {
-      apiName: "migratedArtifact",
-      displayName: "migratedArtifact",
-      pluralDisplayName: "migratedArtifact",
+      apiName: "producingRun",
+      displayName: "producingRun",
+      pluralDisplayName: "producingRun",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "artifactId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkSubmissionJobTriggeredValidation = defineLink({
-  apiName: "submissionJobTriggeredValidation",
+export const linkSubmissionJobArtifacts = defineLink({
+  apiName: "submissionJobArtifacts",
   one: {
     object: objSubmissionJob,
     metadata: {
-      apiName: "triggeredRuns",
-      displayName: "triggeredRuns",
-      pluralDisplayName: "triggeredRuns",
+      apiName: "artifacts",
+      displayName: "artifacts",
+      pluralDisplayName: "artifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objValidationRun,
+    object: objAiueosArtifact,
     metadata: {
-      apiName: "triggeringJob",
-      displayName: "triggeringJob",
-      pluralDisplayName: "triggeringJob",
+      apiName: "submittedByJob",
+      displayName: "submittedByJob",
+      pluralDisplayName: "submittedByJob",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "jobId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkMigrationAffectsPapers = defineLink({
+  apiName: "migrationAffectsPapers",
+  one: {
+    object: objMigrationRecord,
+    metadata: {
+      apiName: "affectedPapers",
+      displayName: "affectedPapers",
+      pluralDisplayName: "affectedPapers",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objResearchPaper,
+    metadata: {
+      apiName: "migrationSource",
+      displayName: "migrationSource",
+      pluralDisplayName: "migrationSource",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "arxivResearchPipelineToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "arxivResearchPipelineGovernedRecords",
+      displayName: "arxivResearchPipelineGovernedRecords",
+      pluralDisplayName: "arxivResearchPipelineGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objResearchPaper,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "arxivResearchPipelineToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "arxivResearchPipelineDomainItems",
+      displayName: "arxivResearchPipelineDomainItems",
+      pluralDisplayName: "arxivResearchPipelineDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objResearchPaper,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionSubmitPaperToArxiv = defineCreateObjectAction({
   objectType: objSubmissionJob,
   apiName: "submit-paper-to-arxiv",
   displayName: "Submit Paper to arXiv",
-  description: "Creates a new submission job for a validated research paper targeting arXiv.",
+  description: "Creates a new SubmissionJob for a validated ResearchPaper and initiates the arXiv submission workflow.",
   status: "active",
   parameterConfiguration: {
-    jobId: reqStr(),
-    targetCategory: reqStr(),
-    submittedAt: reqTs(),
-    isSuccessful: reqBool(),
+    entityId: reqStr(),
+    arxivId: reqStr(),
+    status: reqStr(),
+    retryCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -340,51 +444,13 @@ export const actionRunValidationPipeline = defineCreateObjectAction({
   objectType: objValidationRun,
   apiName: "run-validation-pipeline",
   displayName: "Run Validation Pipeline",
-  description: "Initiates a new validation run against a research paper using the arxiv-validate pipeline.",
+  description: "Triggers a new ValidationRun against a ResearchPaper using the arxiv-validate WASM pipeline.",
   status: "active",
   parameterConfiguration: {
-    runId: reqStr(),
-    status: reqStr(),
-    startedAt: reqTs(),
-    completedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPublishAiueosArtifact = defineCreateObjectAction({
-  objectType: objAiueosArtifact,
-  apiName: "publish-aiueos-artifact",
-  displayName: "Publish AIUEOS Artifact",
-  description: "Marks an AIUEOS artifact as published and records its publication timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    artifactId: reqStr(),
-    artifactType: reqStr(),
-    filePath: reqStr(),
-    buildTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionApplyMigration = defineCreateObjectAction({
-  objectType: objMigrationRecord,
-  apiName: "apply-migration",
-  displayName: "Apply Migration",
-  description: "Records the application of a schema or data migration to the repository.",
-  status: "active",
-  parameterConfiguration: {
-    migrationId: reqStr(),
-    migrationName: reqStr(),
-    appliedAt: reqTs(),
-    isReversible: reqBool(),
+    entityId: reqStr(),
+    passed: reqBool(),
+    errorCount: reqInt(),
+    warningCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -397,13 +463,51 @@ export const actionMarkPaperPublished = defineCreateObjectAction({
   objectType: objResearchPaper,
   apiName: "mark-paper-published",
   displayName: "Mark Paper Published",
-  description: "Updates a research paper's publication status to true after successful arXiv submission.",
+  description: "Updates a ResearchPaper's submissionStatus to PUBLISHED once arXiv confirms acceptance.",
   status: "active",
   parameterConfiguration: {
-    paperId: reqStr(),
+    entityId: reqStr(),
     title: reqStr(),
+    authors: reqStr(),
     abstract: reqStr(),
-    submissionDate: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishAiueosArtifact = defineCreateObjectAction({
+  objectType: objAiueosArtifact,
+  apiName: "publish-aiueos-artifact",
+  displayName: "Publish AIUEOS Artifact",
+  description: "Marks an AiueosArtifact as published and records the publication timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    artifactType: reqStr(),
+    filePath: reqStr(),
+    sha256Digest: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionApplyMigration = defineCreateObjectAction({
+  objectType: objMigrationRecord,
+  apiName: "apply-migration",
+  displayName: "Apply Migration",
+  description: "Applies a schema migration to the ontology, updating the MigrationRecord status.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    migrationVersion: reqStr(),
+    applied: reqBool(),
+    rollbackAvailable: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
